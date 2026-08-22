@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dayflow-hrms-api
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    env PORT
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///./dayflow.db  # Change to your production database URL if needed
+    # Optional: add a persistent disk for SQLite (not recommended for production, but for demo)
+    # disk:
+    #   name: dayflow-data
+    #   mount_path: /backend
+    #   size: 1GB
