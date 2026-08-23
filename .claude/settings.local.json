@@ -1,10 +1,12 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run *)",
+      "Bash(git ls-tree *)",
       "Bash(rtk grep *)",
-      "Bash(sed -n '286p' app/page.tsx)",
-      "Read(//tmp/**)"
+      "Bash(rtk git *)",
+      "Bash(git reset *)",
+      "Bash(rtk ls *)",
+      "Bash(cmd *)"
     ]
   }
 }
