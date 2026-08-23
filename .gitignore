@@ -1,15 +1,23 @@
-# v0 sandbox internal files
-__v0_runtime_loader.js
-__v0_devtools.tsx
-__v0_jsx-dev-runtime.ts
-.snowflake/
-.v0-trash/
-.vercel/
-
-# Environment variables
-.env*.local
 
 # Common ignores
-node_modules
+# Environment variables
+# v0 sandbox internal files
+*.db
+*.pyc
+*.pyo
+.DS_Store__pycache__/
+.env
+.env*.local
 .next/
-.DS_Store
+.snowflake/
+.v0-trash/
+.venv/
+.vercel/
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+__v0_runtime_loader.js
+build/
+dist/
+env/
+node_modules
+venv/

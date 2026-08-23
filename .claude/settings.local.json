@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk ls *)",
+      "Bash(rtk read *)",
+      "Bash(grep -q '^venv$' .gitignore)",
+      "Bash(grep -q '^env$' .gitignore)",
+      "Bash(grep -q '^dist$' .gitignore)",
+      "Bash(grep -q '^build$' .gitignore)",
+      "Bash(grep -q '^\\\\.env$' .gitignore)",
+      "Bash(grep -E '__pycache__|\\\\.pyc$|\\\\.pyo$')",
+      "Bash(xargs git *)",
+      "Bash(grep '\\\\.db$')",
+      "Bash(grep '^\\\\.env$')",
+      "Bash(npm run *)",
+      "Bash(rtk grep *)"
+    ]
+  }
+}
