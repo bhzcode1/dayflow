@@ -1,0 +1,37 @@
+from fastapi import FastAPI
+from .routes import auth, attendance, leave, dashboard
+from .database import Base, engine
+from .models.user import User  # Import User model to register it with Base
+
+app = FastAPI(title="DayFlow HRMS API")
+
+# Create all tables in the database (if they don't exist)
+Base.metadata.create_all(bind=engine)
+
+print("Auth router routes:", auth.router.routes)
+app.include_router(auth.router)
+print("Attendance router routes:", attendance.router.routes)
+app.include_router(attendance.router)
+print("Leave router routes:", leave.router.routes)
+app.include_router(leave.router)
+print("Dashboard router routes:", dashboard.router.routes)
+app.include_router(dashboard.router)
+
+print("ALL REGISTERED ROUTES:")
+for route in app.routes:
+    if hasattr(route, 'original_router'):
+        # It's an IncludedRouter
+        for subroute in route.original_router.routes:
+            print(f"{subroute.path} {subroute.methods}")
+    elif hasattr(route, 'routes'):
+        # It's a router (should not happen after inclusion, but just in case)
+        for subroute in route.routes:
+            print(f"{subroute.path} {subroute.methods}")
+    else:
+        print(f"{route.path} {route.methods}")
+
+@app.get("/")
+def home():
+    return {
+        "message": "DayFlow HRMS API is running"
+    }

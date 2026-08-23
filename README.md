@@ -1,55 +1,304 @@
-# DayFlow HRMS
+# 🚀 DayFlow HRMS
 
-A Human Resource Management System built with FastAPI (backend) and Next.js (frontend).
+An AI-Powered Human Resource Management System (HRMS) built for hackathons and modern workplaces.
 
-## Project Structure
+DayFlow streamlines employee management, attendance tracking, leave approvals, payroll management, and AI-powered HR insights through a centralized platform.
 
-- `backend/` - FastAPI application
-- `app/` - Next.js frontend (using the app router)
-- `components/` - Reusable UI components
-- `lib/` - Utility functions and API clients
-- `public/` - Static assets
+---
 
-## Backend
+## 📌 Features
 
-The backend is located in the `backend/` directory. It uses FastAPI and SQLAlchemy.
+### 🔐 Authentication & Authorization
+- Employee Registration
+- HR/Admin Registration
+- Secure Login
+- Role-Based Access Control
+- Session Management
 
-### Setup
+### 📊 Dashboard
+#### Employee Dashboard
+- Attendance Overview
+- Leave Status
+- Payroll Summary
+- Profile Access
 
-1. Install dependencies:
-   ```bash
-   cd backend
-   pip install -r requirements.txt
-   ```
+#### HR/Admin Dashboard
+- Employee Statistics
+- Attendance Overview
+- Leave Approval Panel
+- Payroll Insights
+- AI Recommendations
 
-2. Set up environment variables:
-   Copy `.env.example` to `.env` and adjust as needed.
+---
 
-3. Run the development server:
-   ```bash
-   uvicorn app.main:app --reload
-   ```
+## 👤 Employee Profile Management
+
+### Employee
+- View Profile
+- Update Personal Details
+- Upload Profile Information
+
+### HR/Admin
+- View All Employees
+- Manage Employee Information
+
+---
+
+## ⏰ Attendance Management
+
+### Features
+- Check In
+- Check Out
+- Daily Attendance Tracking
+- Attendance History
+- Attendance Reports
+
+### Status Types
+- Present
+- Absent
+- Half-Day
+- Leave
+
+---
+
+## 📝 Leave Management
+
+### Employee
+- Apply Leave
+- View Leave History
+- Track Leave Status
+
+### HR/Admin
+- View Leave Requests
+- Approve Leave
+- Reject Leave
+- Add Remarks
+
+### Leave Status
+- Pending
+- Approved
+- Rejected
+
+---
+
+## 💰 Payroll Management
+
+### Employee
+- View Salary Details
+- Payroll Summary
+
+### HR/Admin
+- Create Payroll Records
+- Update Salary Structures
+- Manage Payroll Information
+- Payroll Reports
+
+---
+
+## 🤖 AI Features
+
+### AI Payroll Audit
+Analyzes payroll data and detects:
+- Salary anomalies
+- Payroll inconsistencies
+- Risk indicators
+
+### AI Leave Approval Score
+Provides AI recommendations based on:
+- Attendance Percentage
+- Previous Leave History
+- Leave Duration
+- Employee Role
+
+Recommendation Types:
+- Approve
+- Review
+- Reject
+
+---
+
+## 📈 Reports & Analytics
+
+- Attendance Reports
+- Leave Reports
+- Payroll Reports
+- Employee Statistics
+- HR Insights Dashboard
+
+---
+
+# 🏗️ Tech Stack
 
 ## Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- Axios
 
-The frontend is located in the `app/` directory and uses Next.js 16 with TypeScript.
+## Backend
+- FastAPI
+- SQLAlchemy
+- SQLite
+- Pydantic
 
-### Setup
+## Deployment
+- Vercel (Frontend)
+- Render (Backend)
 
-1. Install dependencies:
-   ```bash
-   pnpm install
-   ```
+---
 
-2. Run the development server:
-   ```bash
-   pnpm dev
-   ```
+# 📂 Project Structure
 
-## Database
+```bash
+DayFlow/
+│
+├── app/                 # Next.js frontend pages
+├── components/          # Reusable UI components
+├── lib/                 # API services & utilities
+├── public/              # Static assets
+│
+├── backend/
+│   ├── app/
+│   │   ├── routes/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── database.py
+│   │   └── main.py
+│   │
+│   └── requirements.txt
+│
+└── README.md
+```
 
-The application uses SQLite by default. The database file is `dayflow.db` in the backend directory.
+---
 
-## License
+# ⚙️ Installation
 
-This project is part of a hackathon submission.
+## Clone Repository
+
+```bash
+git clone <repository-url>
+cd DayFlow
+```
+
+---
+
+## Backend Setup
+
+```bash
+cd backend
+
+pip install -r requirements.txt
+
+uvicorn app.main:app --reload
+```
+
+Backend runs at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Swagger Documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## Frontend Setup
+
+```bash
+npm install
+
+npm run dev
+```
+
+Frontend runs at:
+
+```text
+http://localhost:3000
+```
+
+---
+
+# 🔧 Environment Variables
+
+Create `.env.local`
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+For production:
+
+```env
+NEXT_PUBLIC_API_URL=https://your-backend-url.onrender.com
+```
+
+---
+
+# 📡 API Modules
+
+## Auth
+- POST /auth/register
+- POST /auth/login
+
+## Attendance
+- POST /attendance/checkin
+- POST /attendance/checkout
+- GET /attendance/me
+
+## Leave
+- POST /leave/apply
+- GET /leave/me
+- PUT /leave/approve
+
+## Dashboard
+- GET /dashboard/stats
+
+## Employee Profile
+- GET /profile/me
+- PUT /profile/update
+- GET /profile/employees
+
+## Payroll
+- POST /payroll/create
+- GET /payroll/me
+- GET /payroll/all
+- PUT /payroll/update
+
+## AI
+- GET /ai/payroll-audit
+- GET /ai/leave-approval-score
+
+## Reports
+- Attendance Reports
+- Leave Reports
+- Payroll Reports
+
+---
+
+# 🚀 Future Enhancements
+
+- JWT Authentication
+- Email Verification
+- Face Recognition Attendance
+- Biometric Integration
+- AI Chatbot HR Assistant
+- Automated Payroll Processing
+- Mobile Application
+- Cloud Database Support
+
+---
+
+# 👨‍💻 Team
+
+Developed as a Hackathon Project
+
+**Project Name:** DayFlow HRMS
+
+Empowering workplaces through AI-driven HR management.

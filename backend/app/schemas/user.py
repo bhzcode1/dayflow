@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, validator
 
 class UserCreate(BaseModel):
     name: str
@@ -8,7 +8,7 @@ class UserCreate(BaseModel):
     department: str
     employee_id: str
 
-    @field_validator('password')
+    @validator('password')
     def password_strength(cls, value):
         # Check length
         if len(value) < 8:

@@ -5,8 +5,7 @@ from ..models.attendance import Attendance
 from ..models.leave import Leave
 from ..models.user import User
 from ..schemas.ai import LeaveApprovalRequest, LeaveApprovalResponse
-from ..utils import get_current_user, require_hr
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from sqlalchemy import and_, func
 
 router = APIRouter(
@@ -31,7 +30,7 @@ def leave_approval(request: LeaveApprovalRequest, db: Session = Depends(get_db))
 
     # Calculate attendance percentage
     # Get attendance records for the last 30 days or since joining, whichever is shorter
-    thirty_days_ago = date.today() - timedelta(days=30)
+    thirty_days_ago = date.today().replace(day=max(1, date.today().day - 30))
     attendance_records = db.query(Attendance).filter(
         Attendance.user_id == request.user_id,
         Attendance.date >= thirty_days_ago,
@@ -52,7 +51,7 @@ def leave_approval(request: LeaveApprovalRequest, db: Session = Depends(get_db))
         attendance_percentage = 100.0  # Default for new employees
 
     # Analyze previous leaves (last 6 months)
-    six_months_ago = date.today() - timedelta(days=180)
+    six_months_ago = date.today().replace(day=max(1, date.today().day - 180))
     previous_leaves = db.query(Leave).filter(
         Leave.user_id == request.user_id,
         Leave.start_date >= six_months_ago,

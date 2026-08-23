@@ -2,7 +2,7 @@ import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 
 // Create axios instance
 const api: AxiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000',
+  baseURL: 'http://127.0.0.1:8000',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -45,12 +45,7 @@ export const authAPI = {
     api.post('/auth/register', data),
 
   login: (data: { email: string; password: string }) =>
-    api.post('/auth/login', data).then(response => {
-        if (response.data.access_token) {
-            authAPI.setToken(response.data.access_token);
-        }
-        return response;
-    }),
+    api.post('/auth/login', data),
 
   // Helper to set token after login
   setToken: (token: string) => localStorage.setItem('access_token', token),
@@ -137,7 +132,7 @@ export const payrollAPI = {
 export const aiAPI = {
   getPayrollAudit: () => api.get('/ai/payroll-audit'),
 
-  getLeaveApprovalScore: (data: LeaveApprovalRequest) => api.post('/ai/leave-approval', data),
+  getLeaveApprovalScore: () => api.get('/ai/leave-approval-score'),
 };
 
 // Type definitions for our API responses
@@ -207,14 +202,6 @@ export type PayrollData = {
   id: number;
   employeeId: string;
   // Add other payroll fields
-};
-
-export type LeaveApprovalRequest = {
-  user_id: number;
-  leave_type: string;
-  start_date: string; // ISO date string
-  end_date: string;   // ISO date string
-  reason?: string;
 };
 
 export default api;
