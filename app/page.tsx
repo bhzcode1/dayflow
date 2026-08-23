@@ -23,10 +23,11 @@ import {
   X,
   AlertTriangle,
   Bot,
+  ArrowRight,
 } from 'lucide-react'
 
 import { toast } from 'react-hot-toast'
-import { profileAPI, leaveAPI, dashboardAPI, type Employee, type Leave } from '@/lib/api'
+import { profileAPI, leaveAPI, dashboardAPI, attendanceAPI, type Employee, type Leave } from '@/lib/api'
 
 type Role = 'hr' | 'employee'
 type Account = { email: string; password: string; role: Role }
@@ -168,9 +169,10 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
   const selected = employeeList.find(e => e.id === selectedId) || employeeList[0]
   const isHR = role === 'hr'
   const pending = leaves.filter(l => l.status === 'Pending').length
-  const title = isHR ? `Good morning, ${selected.name.split(' ')[0]}.` : `Good morning, ${selected.name.split(' ')[0]}.`
+  const firstName = selected?.name?.split(' ')[0] || ''
+  const title = isHR ? `Good morning, ${firstName}.` : `Good morning, ${firstName}.`
   const subtitle = isHR ? "Here's what's happening across your workplace today." : "Here's your personal workday at a glance."
-  const visibleLeaves = isHR ? leaves : leaves.filter(l => l.employee === selected.name)
+  const visibleLeaves = isHR ? leaves : leaves.filter(l => l.employee === selected?.name)
 
   const saveProfile = async (changes: Partial<Employee>) => {
     try {
@@ -283,7 +285,84 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
   const LeaveAIAssistant = () => <div className="p-4">Leave AI Assistant</div>
   const HRAnalytics = () => <div className="p-4">HR Analytics</div>
 
-  return <main className="app-shell">{loading && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">Loading...</div>}{error && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"><div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-xl w-full mx-4"><h2 className="text-xl font-bold mb-4">Error</h2><p className="mb-4">{error}</p><button onClick={() => setError(null)} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Close</button></div></div>}<aside className="sidebar"><div className="brand-lockup"><div className="brand-mark">d<span>·</span></div><span>dayflow</span></div><div className="workspace-switch"><div className="workspace-icon"><ShieldCheck /></div><div><strong>{isHR ? 'People ops' : 'My workspace'}</strong><small>{isHR ? 'HR administration' : 'Employee portal'}</small></div><ChevronDown /></div><nav>{nav.map(item => <button key={item.label} className={active === item.label ? 'nav-active' : ''} onClick={() => setActive(item.label)}><item.icon />{item.label}{item.label === 'Time off' && pending > 0 && isHR && <b>{pending}</b>}</button>)}{isHR && <><button className={active === 'AI Audit Center' ? 'nav-active ai-nav' : 'ai-nav'} onClick={() => setActive('AI Audit Center')}><Bot />AI Audit Center</button><button className={active === 'Leave AI Assistant' ? 'nav-active ai-nav' : 'ai-nav'} onClick={() => setActive('Leave AI Assistant')}><Gauge />Leave AI Assistant</button></>}</nav><div className="sidebar-bottom"><div className="help-card"><Sparkles /><strong>Need a hand?</strong><span>Visit the help center</span></div><button className="logout-button" onClick={onLogout}><LogOut /> Log out</button></div></aside><section className="main-area"><header className="topbar"><button className="mobile-menu"><Menu /></button><div className="breadcrumbs"><span>Workspace</span><ArrowRight /><strong>{active}</strong></div><div className="top-actions"><div className="notification-wrap"><button className="icon-button" onClick={() => setShowNotifications(!showNotifications)}><Bell /><i /></button>{showNotifications && <div className="notification-popover"><strong>Notifications</strong>{leaves.slice(0, 3).map(leave => <small key={leave.id}>{leave.employee}: {leave.status} {leave.type}</small>)}</div>}</div><div className="top-profile" onClick={() => setShowEmployeePicker(!showEmployeePicker)}><Avatar employee={isHR ? employeeList[1] : selected} small /><span>{isHR ? 'Maya Rodriguez' : selected.name}</span><ChevronDown /></div></div></header><div className="content"><div className="page-intro"><div><p className="eyebrow">{isHR ? 'Thursday, August 22, 2026' : 'Thursday, August 22, 2026 · Week 34'}</p><h1>{title}</h1><p className="muted">{subtitle}</p></div>{isHR && <button className="primary-button compact" onClick={() => setShowEmployeePicker(!showEmployeePicker)}><Users /> Switch employee</button>}</div>{showEmployeePicker && <div className="employee-popover">{employeeList.map(e => <button key={e.id} onClick={() => { setSelectedId(e.id); setShowEmployeePicker(false) }}><Avatar employee={e} small /><span><strong>{e.name}</strong><small>{e.role}</small></span>{selectedId === e.id && <Check />}</button>)}</div>{active === 'Overview' && <Overview />}{active === 'People' && <People />}{active === 'Attendance' && <Attendance />}{active === 'Time off' && <TimeOff />}{active === 'Payroll' && <Payroll />}{active === 'Reports' && <Reports />}{active === 'AI Audit Center' && isHR && <AIAuditCenter />}{active === 'Leave AI Assistant' && isHR && <LeaveAIAssistant />}</div>{showLeaveForm && <div className="fixed inset-0 flex items-center justify-center z-50"><div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-xl w-full mx-4"><h2 className="text-xl font-bold mb-4">Request Leave</h2><form className="space-y-4"><div><label className="block text-sm font-medium mb-2">Leave Type</label><select className="w-full px-3 py-2 border rounded" defaultValue="Paid leave"><option>Paid leave</option><option>Sick leave</option><option>Unpaid leave</option><option>Personal leave</option></select></div><div className="grid gap-3"><div><label className="block text-sm font-medium mb-2">From Date</label><input type="date" className="w-full px-3 py-2 border rounded" required /></div><div><label className="block text-sm font-medium mb-2">To Date</label><input type="date" className="w-full px-3 py-2 border rounded" required /></div></div><div><label className="block text-sm font-medium mb-2">Reason</label><textarea className="w-full px-3 py-2 border rounded" rows="4" required placeholder="Add a note for your manager..." /></div>{/* Error message would go here */}<button type="submit" className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Submit Request <ArrowRight /></button></form><button onClick={() => setShowLeaveForm(false)} className="mt-4 px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400">Cancel</button></div></div>}{showEditProfile && <div className="fixed inset-0 flex items-center justify-center z-50"><div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-xl w-full mx-4"><h2 className="text-xl font-bold mb-4">Edit Profile</h2><form className="space-y-4"><div><label className="block text-sm font-medium mb-2">Name</label><input type="text" className="w-full px-3 py-2 border rounded" defaultValue={selected.name} required /></div><div><label className="block text-sm font-medium mb-2">Email</label><input type="email" className="w-full px-3 py-2 border rounded" defaultValue={selected.email} required /></div><div><label className="block text-sm font-medium mb-2">Phone</label><input type="tel" className="w-full px-3 py-2 border rounded" defaultValue={selected.phone} required /></div><div><label className="block text-sm font-medium mb-2">Location</label><input type="text" className="w-full px-3 py-2 border rounded" defaultValue={selected.location} required /></div>{isHR && (<><label className="block text-sm font-medium mb-2">Job Title</label><input type="text" className="w-full px-3 py-2 border rounded" defaultValue={selected.role} required /></div><div><label className="block text-sm font-medium mb-2">Department</label><input type="text" className="w-full px-3 py-2 border rounded" defaultValue={selected.dept} required /></div><div><label className="block text-sm font-medium mb-2">Salary</label><input type="text" className="w-full px-3 py-2 border rounded" defaultValue={selected.salary} required /></div></>)}<button type="submit" className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save Changes <Check /></button></form><button onClick={() => setShowEditProfile(false)} className="mt-4 px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400">Cancel</button></div></div>}</section></main>
+  if (loading && !employeeList.length) {
+    return <div className="p-8">Loading...</div>
+  }
+
+  return (
+    <div className="dashboard-shell">
+      <aside className="dashboard-sidebar">
+        <div className="brand-mark">d<span>·</span></div>
+        <nav>
+          {nav.map(item => (
+            <button
+              key={item.label}
+              className={active === item.label ? 'selected' : ''}
+              onClick={() => setActive(item.label)}
+            >
+              <item.icon />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        <button className="logout-button" onClick={onLogout}>
+          <LogOut />
+          <span>Log out</span>
+        </button>
+      </aside>
+
+      <main className="dashboard-main">
+        <header className="dashboard-header">
+          <div>
+            <h1>{title}</h1>
+            <p className="muted">{subtitle}</p>
+          </div>
+          <div className="header-actions">
+            {selected && (
+              <button className="employee-switcher" onClick={() => setShowEmployeePicker(!showEmployeePicker)}>
+                <Avatar employee={selected} small />
+                <span>{selected.name}</span>
+                <ChevronDown />
+              </button>
+            )}
+            {showEmployeePicker && (
+              <div className="employee-popover">
+                {employeeList.map(e => (
+                  <button
+                    key={e.id}
+                    onClick={() => {
+                      setSelectedId(e.id)
+                      setShowEmployeePicker(false)
+                    }}
+                  >
+                    <Avatar employee={e} small />
+                    <span>
+                      <strong>{e.name}</strong>
+                      <small>{e.role}</small>
+                    </span>
+                    {selectedId === e.id && <Check />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </header>
+
+        {error && <div className="form-error">{error}</div>}
+
+        <section className="dashboard-content">
+          {active === 'Overview' && <Overview />}
+          {active === 'People' && <People />}
+          {active === 'Attendance' && <Attendance />}
+          {active === 'Time off' && <TimeOff />}
+          {active === 'Payroll' && <Payroll />}
+          {active === 'Reports' && <Reports />}
+          {active === 'AI Audit Center' && isHR && <AIAuditCenter />}
+          {active === 'Leave AI Assistant' && isHR && <LeaveAIAssistant />}
+        </section>
+      </main>
+    </div>
+  )
 }
 
 export default function Page() {
