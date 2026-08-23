@@ -13,3 +13,12 @@ __v0_jsx-dev-runtime.ts
 node_modules
 .next/
 .DS_Store
+# Python and backend ignores
+__pycache__
+*.pyc
+.env
+dayflow.db
+backend/venv/
+*.log
+*.backup
+*.bak

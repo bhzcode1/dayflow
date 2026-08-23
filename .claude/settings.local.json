@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk find *)",
+      "Bash(rtk ls *)",
+      "Bash(rtk read *)",
+      "Bash(rtk grep *)",
+      "Bash(python *)",
+      "Bash(rtk pip *)",
+      "Bash(pip uninstall *)",
+      "Bash(timeout 2 uvicorn app.main:app *)",
+      "Bash(python3 *)",
+      "Bash(npm run *)",
+      "Bash(rtk git *)",
+      "Bash(rtk diff *)",
+      "Bash(git rm *)"
+    ]
+  }
+}

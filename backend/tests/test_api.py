@@ -24,19 +24,20 @@ def test_auth_register():
     user_data = {
         "name": f"Test User {timestamp}",
         "email": f"test{timestamp}@example.com",
-        "password": "testpass123",
+        "password": "Testpass123",
         "role": "Staff",
-        "department": "IT"
+        "department": "IT",
+        "employee_id": f"EMP{timestamp}"
     }
     response = client.post("/auth/register", json=user_data)
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 201:
-        print("✓ Register successful")
-        return response.json()["user_id"]
+        print("[PASS] Register successful")
+        return response.json()["user_id"], user_data["email"], user_data["password"]
     else:
-        print("✗ Register failed")
-        return None
+        print("[FAIL] Register failed")
+        return None, None, None
 
 def test_auth_login(email, password):
     print("\n=== Testing Auth Login ===")
@@ -48,10 +49,10 @@ def test_auth_login(email, password):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Login successful")
+        print("[PASS] Login successful")
         return response.json()
     else:
-        print("✗ Login failed")
+        print("[FAIL] Login failed")
         return None
 
 def test_attendance_checkin(user_id):
@@ -63,10 +64,10 @@ def test_attendance_checkin(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Check-in successful")
+        print("[PASS] Check-in successful")
         return response.json()["id"]
     else:
-        print("✗ Check-in failed")
+        print("[FAIL] Check-in failed")
         return None
 
 def test_attendance_checkout(user_id):
@@ -78,10 +79,10 @@ def test_attendance_checkout(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Check-out successful")
+        print("[PASS] Check-out successful")
         return response.json()["id"]
     else:
-        print("✗ Check-out failed")
+        print("[FAIL] Check-out failed")
         return None
 
 def test_attendance_me(user_id):
@@ -90,10 +91,10 @@ def test_attendance_me(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Attendance me successful")
+        print("[PASS] Attendance me successful")
         return True
     else:
-        print("✗ Attendance me failed")
+        print("[FAIL] Attendance me failed")
         return False
 
 def test_leave_apply(user_id):
@@ -109,10 +110,10 @@ def test_leave_apply(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Leave apply successful")
+        print("[PASS] Leave apply successful")
         return response.json()["id"]
     else:
-        print("✗ Leave apply failed")
+        print("[FAIL] Leave apply failed")
         return None
 
 def test_leave_me(user_id):
@@ -121,10 +122,10 @@ def test_leave_me(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Leave me successful")
+        print("[PASS] Leave me successful")
         return True
     else:
-        print("✗ Leave me failed")
+        print("[FAIL] Leave me failed")
         return False
 
 def test_leave_approve(leave_id):
@@ -133,10 +134,10 @@ def test_leave_approve(leave_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Leave approve successful")
+        print("[PASS] Leave approve successful")
         return True
     else:
-        print("✗ Leave approve failed")
+        print("[FAIL] Leave approve failed")
         return False
 
 def test_admin_leaves():
@@ -145,10 +146,10 @@ def test_admin_leaves():
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Admin leaves get successful")
+        print("[PASS] Admin leaves get successful")
         return True
     else:
-        print("✗ Admin leaves get failed")
+        print("[FAIL] Admin leaves get failed")
         return False
 
 def test_admin_leave_approve(leave_id):
@@ -157,10 +158,10 @@ def test_admin_leave_approve(leave_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Admin leave approve successful")
+        print("[PASS] Admin leave approve successful")
         return True
     else:
-        print("✗ Admin leave approve failed")
+        print("[FAIL] Admin leave approve failed")
         return False
 
 def test_admin_leave_reject(leave_id):
@@ -169,10 +170,10 @@ def test_admin_leave_reject(leave_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Admin leave reject successful")
+        print("[PASS] Admin leave reject successful")
         return True
     else:
-        print("✗ Admin leave reject failed")
+        print("[FAIL] Admin leave reject failed")
         return False
 
 def test_profile_me(user_id):
@@ -181,10 +182,10 @@ def test_profile_me(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Profile me successful")
+        print("[PASS] Profile me successful")
         return True
     else:
-        print("✗ Profile me failed")
+        print("[FAIL] Profile me failed")
         return False
 
 def test_profile_update(user_id):
@@ -213,10 +214,10 @@ def test_profile_update(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Profile update successful")
+        print("[PASS] Profile update successful")
         return True
     else:
-        print("✗ Profile update failed")
+        print("[FAIL] Profile update failed")
         return False
 
 def test_profile_employees():
@@ -225,10 +226,10 @@ def test_profile_employees():
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Profile employees successful")
+        print("[PASS] Profile employees successful")
         return True
     else:
-        print("✗ Profile employees failed")
+        print("[FAIL] Profile employees failed")
         return False
 
 def test_payroll_create(user_id):
@@ -245,10 +246,10 @@ def test_payroll_create(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Payroll create successful")
+        print("[PASS] Payroll create successful")
         return response.json()["id"]
     else:
-        print("✗ Payroll create failed")
+        print("[FAIL] Payroll create failed")
         return None
 
 def test_payroll_me(user_id):
@@ -257,10 +258,10 @@ def test_payroll_me(user_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Payroll me successful")
+        print("[PASS] Payroll me successful")
         return True
     else:
-        print("✗ Payroll me failed")
+        print("[FAIL] Payroll me failed")
         return False
 
 def test_payroll_all():
@@ -269,10 +270,10 @@ def test_payroll_all():
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Payroll all successful")
+        print("[PASS] Payroll all successful")
         return True
     else:
-        print("✗ Payroll all failed")
+        print("[FAIL] Payroll all failed")
         return False
 
 def test_payroll_update(payroll_id):
@@ -287,10 +288,10 @@ def test_payroll_update(payroll_id):
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Payroll update successful")
+        print("[PASS] Payroll update successful")
         return True
     else:
-        print("✗ Payroll update failed")
+        print("[FAIL] Payroll update failed")
         return False
 
 def test_dashboard_stats():
@@ -299,10 +300,10 @@ def test_dashboard_stats():
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ Dashboard stats successful")
+        print("[PASS] Dashboard stats successful")
         return True
     else:
-        print("✗ Dashboard stats failed")
+        print("[FAIL] Dashboard stats failed")
         return False
 
 def test_ai_payroll_audit():
@@ -311,10 +312,10 @@ def test_ai_payroll_audit():
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
-        print("✓ AI payroll audit successful")
+        print("[PASS] AI payroll audit successful")
         return True
     else:
-        print("✗ AI payroll audit failed")
+        print("[FAIL] AI payroll audit failed")
         return False
 
 def test_ai_leave_approval():
@@ -331,11 +332,8 @@ if __name__ == "__main__":
     results = {}
 
     # Auth
-    user_id = test_auth_register()
+    user_id, email, password = test_auth_register()
     if user_id:
-        # Use the registered user's email and password for login
-        email = f"test{datetime.now().strftime('%Y%m%d%H%M%S')}@example.com"
-        password = "testpass123"
         login_result = test_auth_login(email, password)
         results["auth_register"] = user_id is not None
         results["auth_login"] = login_result is not None
@@ -425,10 +423,10 @@ if __name__ == "__main__":
             print(f"Status: {response.status_code}")
             print(f"Response: {response.json()}")
             if response.status_code == 200:
-                print("✓ AI leave approval successful")
+                print("[PASS] AI leave approval successful")
                 results["ai_leave_approval"] = True
             else:
-                print("✗ AI leave approval failed")
+                print("[FAIL] AI leave approval failed")
                 results["ai_leave_approval"] = False
         else:
             results["ai_leave_approval"] = False
