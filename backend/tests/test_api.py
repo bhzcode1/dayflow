@@ -25,7 +25,7 @@ def test_auth_register():
         "name": f"Test User {timestamp}",
         "email": f"test{timestamp}@example.com",
         "password": "Testpass123",
-        "role": "Staff",
+        "role": "HR",
         "department": "IT",
         "employee_id": f"EMP{timestamp}"
     }
@@ -50,6 +50,8 @@ def test_auth_login(email, password):
     print(f"Response: {response.json()}")
     if response.status_code == 200:
         print("[PASS] Login successful")
+        token = response.json()["access_token"]
+        client.headers = {"Authorization": f"Bearer {token}"}
         return response.json()
     else:
         print("[FAIL] Login failed")
@@ -178,7 +180,18 @@ def test_admin_leave_reject(leave_id):
 
 def test_profile_me(user_id):
     print("\n=== Testing Profile Me ===")
-    response = client.get(f"/profile/me/{user_id}")
+    response = client.get("/profile/me")
+    if response.status_code == 404:
+        # Profile does not exist, create it
+        update_data = {
+            "employee_id": f"EMP{user_id:03d}",
+            "phone": "1234567890",
+            "address": "Test Address",
+            "designation": "Test Designer"
+        }
+        response = client.put("/profile/update", json=update_data)
+        # Now get the profile
+        response = client.get("/profile/me")
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:
@@ -191,7 +204,7 @@ def test_profile_me(user_id):
 def test_profile_update(user_id):
     print("\n=== Testing Profile Update ===")
     # First get the profile to see if it exists
-    response = client.get(f"/profile/me/{user_id}")
+    response = client.get("/profile/me")
     if response.status_code == 200:
         profile = response.json()
         # Update some fields
@@ -210,7 +223,7 @@ def test_profile_update(user_id):
             "address": "Test Address",
             "designation": "Test Designer"
         }
-    response = client.put(f"/profile/update/{user_id}", json=update_data)
+    response = client.put("/profile/update", json=update_data)
     print(f"Status: {response.status_code}")
     print(f"Response: {response.json()}")
     if response.status_code == 200:

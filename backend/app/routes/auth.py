@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from ..database import get_db, SessionLocal
 from ..models.user import User
 from ..schemas.user import UserCreate, UserLogin
+from ..utils import get_password_hash, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+from datetime import timedelta
 
 router = APIRouter(
     prefix="/auth",
@@ -16,11 +18,12 @@ def register_user(user: UserCreate, db: Session = Depends(get_db)):
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
 
-    # Create new user
+    # Create new user with hashed password
+    hashed_password = get_password_hash(user.password)
     db_user = User(
         name=user.name,
         email=user.email,
-        password=user.password,  # Note: In production, you should hash the password
+        password=hashed_password,
         role=user.role,
         department=user.department,
         employee_id=user.employee_id,
@@ -37,12 +40,17 @@ def login_user(user: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
     if not db_user:
         raise HTTPException(status_code=401, detail="Incorrect email or password")
-    # Check password (plain text comparison, as per requirement no hashing)
-    if db_user.password != user.password:
+    # Check password using hash
+    if not verify_password(user.password, db_user.password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
-    # Return success message with user_id, role, and department
+    # Create access token
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"user_id": db_user.id}, expires_delta=access_token_expires
+    )
     return {
-        "message": "Login successful",
+        "access_token": access_token,
+        "token_type": "bearer",
         "user_id": db_user.id,
         "role": db_user.role,
         "department": db_user.department

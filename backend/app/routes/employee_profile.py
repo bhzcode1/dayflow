@@ -4,7 +4,7 @@ from ..database import get_db
 from ..models.employee_profile import EmployeeProfile
 from ..models.user import User
 from ..schemas.employee_profile import EmployeeProfileCreate, EmployeeProfileUpdate, EmployeeProfileResponse
-from ..utils import require_hr
+from ..utils import require_hr, get_current_user
 from datetime import date
 
 router = APIRouter(
@@ -12,16 +12,17 @@ router = APIRouter(
     tags=["Profile"]
 )
 
-@router.get("/me/{user_id}", response_model=EmployeeProfileResponse)
-def get_employee_profile(user_id: int, db: Session = Depends(get_db)):
-    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == user_id).first()
+@router.get("/me", response_model=EmployeeProfileResponse)
+def get_employee_profile(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == current_user.id).first()
     if not profile:
         raise HTTPException(status_code=404, detail="Employee profile not found")
     return profile
 
-@router.put("/update/{user_id}", response_model=EmployeeProfileResponse)
-def update_employee_profile(user_id: int, profile_update: EmployeeProfileUpdate, db: Session = Depends(get_db)):
-    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == user_id).first()
+@router.put("/update", response_model=EmployeeProfileResponse)
+def update_employee_profile(profile_update: EmployeeProfileUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == current_user.id).first()
+    user_id = current_user.id
     if profile:
         # Update existing profile
         update_data = profile_update.dict(exclude_unset=True)
