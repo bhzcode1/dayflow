@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(rtk npm *])",
-      "Bash(rtk npm *)"
-    ]
-  }
-}
