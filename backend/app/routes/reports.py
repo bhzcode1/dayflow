@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from ..database import SessionLocal
+from ..database import get_db
 from ..models.attendance import Attendance
 from ..models.leave import Leave
 from ..models.user import User
@@ -8,19 +8,13 @@ from ..models.payroll import Payroll
 from datetime import date, datetime
 from sqlalchemy import func, and_, or_
 from ..schemas.reports import AttendanceReport, LeaveReport, PayrollReport
+from ..utils import require_hr
 
 router = APIRouter(
     prefix="/reports",
-    tags=["Reports"]
+    tags=["Reports"],
+    dependencies=[Depends(require_hr)]
 )
-
-# Dependency
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 @router.get("/attendance", response_model=AttendanceReport)
 def get_attendance_report(db: Session = Depends(get_db)):

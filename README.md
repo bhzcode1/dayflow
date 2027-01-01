@@ -6,7 +6,7 @@ DayFlow streamlines employee management, attendance tracking, leave approvals, p
 
 ---
 
-> **Security note:** this is a hackathon demo. Passwords are not hashed yet and the API does not use signed login tokens, so never enter a real password or real employee data.
+> **Status: hackathon demo.** Sign-in, access control and attendance check-in work in the web app. The People, Time off, Payroll and Reports screens are placeholders, although their API routes exist. Please don't enter real employee data: there is no email verification or login rate limiting yet.
 
 ## 🔗 Live Demo
 
@@ -19,8 +19,8 @@ DayFlow streamlines employee management, attendance tracking, leave approvals, p
 
 ### 🔐 Authentication & Authorization
 - Employee Registration
-- HR/Admin Registration
-- Email and password login (demo only, see the security note)
+- HR/Admin Registration (needs an invite code)
+- Email and password login with hashed passwords (Argon2) and signed, expiring tokens
 - Role-Based Access Control
 - Session Management
 
@@ -242,6 +242,16 @@ Create `.env.local`
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
 ```
 
+The backend reads these settings:
+
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET` | Signs login tokens. At least 32 characters. Without it, everyone is signed out on restart |
+| `HR_INVITE_CODE` | Required to create an HR account. Without it, HR sign-up is closed |
+| `CORS_ORIGINS` | Website addresses allowed to call the API |
+
+See [backend/.env.example](backend/.env.example) for the full list.
+
 For production:
 
 ```env
@@ -293,8 +303,7 @@ NEXT_PUBLIC_API_URL=https://odoo-hackathon-dayflow-1.onrender.com
 
 # 🚀 Future Enhancements
 
-- Password hashing
-- JWT Authentication
+- Login rate limiting
 - Email Verification
 - Face Recognition Attendance
 - Biometric Integration

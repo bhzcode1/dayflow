@@ -1,25 +1,19 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from ..database import SessionLocal
+from ..database import get_db
 from ..models.attendance import Attendance
 from ..models.leave import Leave
 from ..models.user import User
 from ..schemas.ai import LeaveApprovalRequest, LeaveApprovalResponse
+from ..utils import require_hr
 from datetime import date, datetime
 from sqlalchemy import and_, func
 
 router = APIRouter(
     prefix="/ai",
-    tags=["AI"]
+    tags=["AI"],
+    dependencies=[Depends(require_hr)]
 )
-
-# Dependency
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 @router.post("/leave-approval", response_model=LeaveApprovalResponse)
 def leave_approval(request: LeaveApprovalRequest, db: Session = Depends(get_db)):

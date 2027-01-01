@@ -79,7 +79,7 @@
 **1. Create Notification (POST /notifications/create)**
 ```
 Headers:
-  X-User-ID: 1  // HR user ID
+  Authorization: Bearer <access_token>  // HR user ID
 
 Body:
 {
@@ -102,7 +102,7 @@ Expected Response (200 OK):
 **2. Get User Notifications (GET /notifications/{user_id})**
 ```
 Headers:
-  X-User-ID: 5  // Either the user themselves or HR
+  Authorization: Bearer <access_token>  // Either the user themselves or HR
 
 URL: GET /notifications/5
 ```
@@ -132,7 +132,7 @@ Expected Response (200 OK):
 **1. Attendance Analytics (GET /analytics/attendance)**
 ```
 Headers:
-  X-User-ID: 1  // HR user
+  Authorization: Bearer <access_token>  // HR user
 ```
 
 Expected Response (200 OK):
@@ -148,7 +148,7 @@ Expected Response (200 OK):
 **2. Leave Analytics (GET /analytics/leave)**
 ```
 Headers:
-  X-User-ID: 1  // HR user
+  Authorization: Bearer <access_token>  // HR user
 ```
 
 Expected Response (200 OK):
@@ -163,7 +163,7 @@ Expected Response (200 OK):
 **3. Payroll Analytics (GET /analytics/payroll)**
 ```
 Headers:
-  X-User-ID: 1  // HR user
+  Authorization: Bearer <access_token>  // HR user
 ```
 
 Expected Response (200 OK):

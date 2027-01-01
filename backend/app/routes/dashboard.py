@@ -5,6 +5,7 @@ from ..models.user import User
 from ..models.attendance import Attendance
 from ..models.leave import Leave
 from ..schemas.dashboard import DashboardStats
+from ..utils import require_hr
 from datetime import date
 
 router = APIRouter(
@@ -13,7 +14,7 @@ router = APIRouter(
 )
 
 @router.get("/stats", response_model=DashboardStats)
-def get_dashboard_stats(db: Session = Depends(get_db)):
+def get_dashboard_stats(db: Session = Depends(get_db), current_user: User = Depends(require_hr)):
     # Total users
     total_users = db.query(User).count()
 

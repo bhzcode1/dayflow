@@ -26,11 +26,10 @@ import {
   ArrowRight,
 } from 'lucide-react'
 
-import { toast } from 'react-hot-toast'
-import { profileAPI, leaveAPI, dashboardAPI, attendanceAPI, type Employee, type Leave } from '@/lib/api'
+import { toast, Toaster } from 'react-hot-toast'
+import { authAPI, profileAPI, leaveAPI, dashboardAPI, attendanceAPI, errorMessage, toEmployee, toLeave, type Employee, type Leave, type User } from '@/lib/api'
 
 type Role = 'hr' | 'employee'
-type Account = { email: string; password: string; role: Role }
 let activePortalRole: Role = 'employee'
 
 const nav = [
@@ -46,23 +45,13 @@ function Avatar({ employee, small = false }: { employee: Employee; small?: boole
   return <div className={`avatar avatar-${employee.color} ${small ? 'avatar-small' : ''}`}>{employee.initials}</div>
 }
 
-function Auth({ onEnter }: { onEnter: (role: Role) => void }) {
+function Auth({ onEnter }: { onEnter: (user: User) => void }) {
   const [portal, setPortal] = useState<Role | null>(null)
-  const [accounts, setAccounts] = useState<Account[]>([
-    { email: 'aarav@dayflow.io', password: 'Dayflow123!', role: 'employee' },
-    { email: 'maya@dayflow.io', password: 'Dayflow123!', role: 'hr' },
-    { email: 'noah@dayflow.io', password: 'Dayflow123!', role: 'employee' },
-    { email: 'sofia@dayflow.io', password: 'Dayflow123!', role: 'employee' },
-  ])
   const [signup, setSignup] = useState(false)
   const [role, setRole] = useState<Role>('employee')
   const [error, setError] = useState('')
-  const [verified, setVerified] = useState(false)
-  const [otp, setOtp] = useState('')
-  const [otpSent, setOtpSent] = useState(false)
   const [profileCreated, setProfileCreated] = useState(false)
   const [createdName, setCreatedName] = useState('')
-  const [pendingAccount, setPendingAccount] = useState<Account | null>(null)
   const [loading, setLoading] = useState(false)
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -71,43 +60,41 @@ function Auth({ onEnter }: { onEnter: (role: Role) => void }) {
     setLoading(true)
     try {
       const form = event.currentTarget
-      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim().toLowerCase()
-      const password = (form.elements.namedItem('password') as HTMLInputElement).value
+      const field = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? ''
+      const email = field('email').trim().toLowerCase()
+      const password = field('password')
 
       if (signup) {
-        if (password.length < 8 || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
-          setError('Password needs 8+ characters, a number, and a special character.')
-          return
-        }
-        setCreatedName((form.elements.namedItem('name') as HTMLInputElement).value.trim())
-        setPendingAccount({ email, password, role })
-        setOtpSent(true)
+        const name = field('name').trim()
+        await authAPI.register({
+          name,
+          email,
+          password,
+          role,
+          employee_id: field('employeeId').trim(),
+          invite_code: role === 'hr' ? field('inviteCode') : undefined,
+        })
+        setCreatedName(name)
+        setProfileCreated(true)
       } else {
-        const response = await profileAPI.getAllEmployees() // Using this as a proxy for login for demo
-        // In a real app, you'd call authAPI.login here
-        if (response.data.length > 0) {
-          // Simulate successful login
-          localStorage.setItem('access_token', 'demo-token')
-          localStorage.setItem('user', JSON.stringify(response.data[0]))
-          onEnter(response.data[0].role)
-        } else {
-          setError('Login failed')
-        }
+        const { data } = await authAPI.login({ email, password })
+        authAPI.setToken(data.access_token)
+        onEnter(data.user)
       }
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Invalid credentials')
+      setError(errorMessage(err))
     } finally {
       setLoading(false)
     }
   }
 
   if (!portal) return <main className="auth-screen portal-screen"><section className="welcome-panel"><div className="welcome-brand"><div className="brand-mark">d<span>·</span></div><span>dayflow</span></div><div className="welcome-copy"><p className="eyebrow">People management system</p><h1>Every workday,<br /><em>perfectly aligned.</em></h1><p>Sign in to check attendance, request time off, manage your people, and keep every workday moving.</p></div><small className="welcome-footer">Human-centered work management</small></section><section className="portal-panel"><div className="portal-panel-top"><span className="portal-kicker">Choose your portal</span><button className="portal-switch">Dayflow home</button></div><div className="portal-picker"><div className="auth-heading"><p className="eyebrow">Welcome back</p><h2>Where would you like to go?</h2><p className="muted">Select the workspace that matches your role.</p></div><div className="portal-options"><button className="portal-option" onClick={() => { setPortal('employee'); setRole('employee') }}><UserRound /><span><strong>Employee portal</strong><small>Your profile, attendance, leave, and payroll.</small></span><ArrowRight /></button><button className="portal-option" onClick={() => { setPortal('hr'); setRole('hr') }}><ShieldCheck /><span><strong>HR / Admin portal</strong><small>People, approvals, payroll, and reports.</small></span><ArrowRight /></button></div></div></section></main>
-  if (profileCreated) return <main className="auth-screen"><div className="auth-card"><div className="brand-mark">d<span>·</span></div><div className="auth-icon"><Check /></div><p className="eyebrow">Profile created</p><h1>Welcome, {createdName || 'new teammate'}.</h1><p className="muted">Your Dayflow profile is ready. Sign in to access your workspace.</p><button className="primary-button" onClick={() => { setProfileCreated(false); setSignup(false); setOtp(''); setError('') }}>Go to sign in <ArrowRight /></button></div></main>
-  if (otpSent) return <main className="auth-screen"><div className="auth-card"><div className="brand-mark">d<span>·</span></div><div className="auth-icon"><ShieldCheck /></div><p className="eyebrow">Email verification</p><h1>Enter your 6-digit OTP</h1><p className="muted">Demo code: any six digits. Enter the code sent to your email.</p><form className="auth-form" onSubmit={(e) => { e.preventDefault(); if (/^\d{6}$/.test(otp) && pendingAccount) { setAccounts(current => [...current.filter(account => account.email !== pendingAccount.email), pendingAccount]); setOtpSent(false); setProfileCreated(true) } else setError('Enter exactly 6 digits.') }}><label>Email OTP<input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} placeholder="000000" required /></label>{error && <div className="form-error">{error}</div>}<button className="primary-button" type="submit">Verify email <Check /></button></form><button className="text-button" onClick={() => { setOtpSent(false); setPendingAccount(null) }}>Use a different email</button></div></main>
-  return <main className="auth-screen"><div className="auth-visual"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="auth-sphere"><Sparkles /></div><div className="visual-copy"><p className="eyebrow">The human side of work</p><h2>Make every workday<br /><em>flow better.</em></h2><p>One calm space for people, time, and progress.</p></div></div><div className="auth-card"><div className="brand-lockup"><div className="brand-mark">d<span>·</span></div><span>dayflow</span></div><div className="auth-heading"><p className="eyebrow">{signup ? 'Create your workspace' : 'Welcome back'}</p><h1>{signup ? 'Build a better workday.' : 'Good morning, teammate.'}</h1><p className="muted">{signup ? 'Set up your people operations workspace in minutes.' : 'Sign in to continue to your workspace.'}</p></div><form onSubmit={submit} className="auth-form">{signup && <label>Full name<input name="name" placeholder="Your full name" required /></label>}{signup && <label>Employee ID<input name="employeeId" placeholder="DF-1024" required /></label>}<label>Work email<input name="email" type="email" placeholder="you@company.com" required /></label><label>Password<input name="password" type="password" placeholder="••••••••" required minLength={8} /></label>{signup && <p className="password-hint">Use 8+ characters with a number and special character.</p>}{signup && <div className="role-toggle"><button type="button" className={role === 'employee' ? 'selected' : ''} onClick={() => setRole('employee')}>Employee</button><button type="button" className={role === 'hr' ? 'selected' : ''} onClick={() => setRole('hr')}>HR / Admin</button></div>}{error && <div className="form-error">{error}</div>}<button className="primary-button" type="submit">{signup ? 'Create account' : 'Sign in'} <ArrowRight /></button></form><button className="text-button" onClick={() => { setSignup(!signup); setError('') }}>{signup ? 'Already have an account? Sign in' : 'New to Dayflow? Create an account'}</button><p className="terms">By continuing, you agree to Dayflow's terms and privacy policy.</p></div></main>
+  if (profileCreated) return <main className="auth-screen"><div className="auth-card"><div className="brand-mark">d<span>·</span></div><div className="auth-icon"><Check /></div><p className="eyebrow">Profile created</p><h1>Welcome, {createdName || 'new teammate'}.</h1><p className="muted">Your Dayflow profile is ready. Sign in to access your workspace.</p><button className="primary-button" onClick={() => { setProfileCreated(false); setSignup(false); setError('') }}>Go to sign in <ArrowRight /></button></div></main>
+  return <main className="auth-screen"><div className="auth-visual"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="auth-sphere"><Sparkles /></div><div className="visual-copy"><p className="eyebrow">The human side of work</p><h2>Make every workday<br /><em>flow better.</em></h2><p>One calm space for people, time, and progress.</p></div></div><div className="auth-card"><div className="brand-lockup"><div className="brand-mark">d<span>·</span></div><span>dayflow</span></div><div className="auth-heading"><p className="eyebrow">{signup ? 'Create your workspace' : 'Welcome back'}</p><h1>{signup ? 'Build a better workday.' : 'Good morning, teammate.'}</h1><p className="muted">{signup ? 'Set up your people operations workspace in minutes.' : 'Sign in to continue to your workspace.'}</p></div><form onSubmit={submit} className="auth-form">{signup && <label>Full name<input name="name" placeholder="Your full name" required /></label>}{signup && <label>Employee ID<input name="employeeId" placeholder="DF-1024" required /></label>}<label>Work email<input name="email" type="email" placeholder="you@company.com" required /></label><label>Password<input name="password" type="password" placeholder="••••••••" required minLength={8} /></label>{signup && <p className="password-hint">Use 8+ characters with an uppercase letter, a lowercase letter and a number.</p>}{signup && <div className="role-toggle"><button type="button" className={role === 'employee' ? 'selected' : ''} onClick={() => setRole('employee')}>Employee</button><button type="button" className={role === 'hr' ? 'selected' : ''} onClick={() => setRole('hr')}>HR / Admin</button></div>}{signup && role === 'hr' && <label>HR invite code<input name="inviteCode" type="password" autoComplete="off" required /></label>}{error && <div className="form-error">{error}</div>}<button className="primary-button" type="submit" disabled={loading}>{signup ? 'Create account' : 'Sign in'} <ArrowRight /></button></form><button className="text-button" onClick={() => { setSignup(!signup); setError('') }}>{signup ? 'Already have an account? Sign in' : 'New to Dayflow? Create an account'}</button><p className="terms">By continuing, you agree to Dayflow's terms and privacy policy.</p></div></main>
 }
 
-function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
+function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const role = user.role
   activePortalRole = role
   const [active, setActive] = useState('Overview')
   const [employeeList, setEmployeeList] = useState<Employee[]>([])
@@ -127,33 +114,27 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
     const loadData = async () => {
       try {
         setLoading(true)
-        // Fetch employees
-        const employeesResponse = await profileAPI.getAllEmployees()
-        setEmployeeList(employeesResponse.data)
-
-        // Fetch leaves
-        const leavesResponse = await leaveAPI.getAllLeaves()
-        setLeaves(leavesResponse.data)
-
-        // Fetch dashboard stats
-        const statsResponse = await dashboardAPI.getStats()
-        setDashboardStats(statsResponse.data)
-
-        // Set initial selected employee
-        if (employeeList.length > 0) {
-          const storedUser = localStorage.getItem('user')
-          if (storedUser) {
-            const user = JSON.parse(storedUser)
-            const employee = employeeList.find(e => e.id === user.id)
-            if (employee) {
-              setSelectedId(employee.id)
-            } else {
-              setSelectedId(employeeList[0].id)
-            }
-          } else {
-            setSelectedId(employeeList[0].id)
-          }
+        if (role === 'hr') {
+          const [people, allLeaves, stats] = await Promise.all([
+            profileAPI.getDirectory(),
+            leaveAPI.getAllLeaves(),
+            dashboardAPI.getStats(),
+          ])
+          const employees = people.data.map(toEmployee)
+          setEmployeeList(employees)
+          setLeaves(allLeaves.data.map(leave => toLeave(leave, employees)))
+          setDashboardStats(stats.data)
+        } else {
+          const [myLeaves, attendance] = await Promise.all([
+            leaveAPI.getMyLeaves(user.id),
+            attendanceAPI.getMyAttendance(),
+          ])
+          const me = toEmployee(user)
+          setEmployeeList([me])
+          setLeaves(myLeaves.data.map(leave => toLeave(leave, [me])))
+          setCheckedIn(attendance.data.some(record => record.check_in && !record.check_out))
         }
+        setSelectedId(String(user.id))
       } catch (err: any) {
         console.error('Failed to load initial data:', err)
         setError('Failed to load data. Please try again later.')
@@ -164,7 +145,7 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
     }
 
     loadData()
-  }, [])
+  }, [role, user])
 
   const selected = employeeList.find(e => e.id === selectedId) || employeeList[0]
   const isHR = role === 'hr'
@@ -217,7 +198,7 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
             <div className="text-blue-500 dark:text-blue-400"><Clock3 /></div>
             <div>
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Hours This Week</p>
-              <p className="text-2xl font-bold">{dashboardStats?.hoursThisWeek || '32.5h'}</p>
+              <p className="text-2xl font-bold">{'—'}</p>
             </div>
           </div>
         </div>
@@ -258,7 +239,7 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
                     setCheckedIn(!checkedIn)
                     toast.success(`${checkedIn ? 'Checked out' : 'Checked in'} successfully`)
                   } catch (err: any) {
-                    toast.error('Failed to update attendance')
+                    toast.error(errorMessage(err))
                   } finally {
                     setLoading(false)
                   }
@@ -366,6 +347,32 @@ function Dashboard({ role, onLogout }: { role: Role; onLogout: () => void }) {
 }
 
 export default function Page() {
-  const [role, setRole] = useState<Role | null>(null);
-  return role ? <Dashboard role={role} onLogout={() => setRole(null)} /> : <Auth onEnter={setRole} />
+  const [user, setUser] = useState<User | null>(null)
+  const [checkingSession, setCheckingSession] = useState(true)
+
+  const logout = () => {
+    authAPI.clearToken()
+    setUser(null)
+  }
+
+  useEffect(() => {
+    // The API decides who is signed in, so nothing kept in the browser is trusted.
+    if (authAPI.getToken()) {
+      authAPI.me().then(({ data }) => setUser(data)).catch(() => {}).finally(() => setCheckingSession(false))
+    } else {
+      setCheckingSession(false)
+    }
+    const expired = () => setUser(null)
+    window.addEventListener('authExpired', expired)
+    return () => window.removeEventListener('authExpired', expired)
+  }, [])
+
+  return (
+    <>
+      <Toaster position="top-right" />
+      {checkingSession ? <div className="p-8">Loading...</div>
+        : user ? <Dashboard key={user.id} user={user} onLogout={logout} />
+        : <Auth onEnter={setUser} />}
+    </>
+  )
 }
