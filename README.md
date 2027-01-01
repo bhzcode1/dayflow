@@ -6,6 +6,8 @@ DayFlow streamlines employee management, attendance tracking, leave approvals, p
 
 ---
 
+> **Security note:** this is a hackathon demo. Passwords are not hashed yet and the API does not use signed login tokens, so never enter a real password or real employee data.
+
 ## 🔗 Live Demo
 
 - **Frontend:** [odoo-hackathon-dayflow-b4zc-2m8j5u2gr-bhzcode1s-projects.vercel.app](https://odoo-hackathon-dayflow-b4zc-2m8j5u2gr-bhzcode1s-projects.vercel.app/)
@@ -18,7 +20,7 @@ DayFlow streamlines employee management, attendance tracking, leave approvals, p
 ### 🔐 Authentication & Authorization
 - Employee Registration
 - HR/Admin Registration
-- Secure Login
+- Email and password login (demo only, see the security note)
 - Role-Based Access Control
 - Session Management
 
@@ -291,6 +293,7 @@ NEXT_PUBLIC_API_URL=https://odoo-hackathon-dayflow-1.onrender.com
 
 # 🚀 Future Enhancements
 
+- Password hashing
 - JWT Authentication
 - Email Verification
 - Face Recognition Attendance
