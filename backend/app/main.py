@@ -1,22 +1,37 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import auth, attendance, leave, dashboard, ai, admin_leave, admin_attendance, reports, employee_profile, payroll
-from .database import Base, engine
+from .database import Base, SessionLocal, engine
 from .models.user import User  # Import User model to register it with Base
+from .security import hash_password, is_hashed
 
 app = FastAPI(title="DayFlow HRMS API")
 
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",")],
+    allow_credentials=False,  # sign-in uses a bearer token, not cookies
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Create all tables in the database (if they don't exist)
 Base.metadata.create_all(bind=engine)
+
+
+def hash_plain_text_passwords():
+    """Upgrade accounts created before passwords were hashed."""
+    with SessionLocal() as db:
+        for user in db.query(User).all():
+            if user.password and not is_hashed(user.password):
+                user.password = hash_password(user.password)
+        db.commit()
+
+
+hash_plain_text_passwords()
 
 app.include_router(auth.router)
 app.include_router(attendance.router)

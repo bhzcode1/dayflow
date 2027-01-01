@@ -12,14 +12,6 @@ router = APIRouter(
     tags=["Admin Attendance"]
 )
 
-# Dependency
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
 def get_attendance_status(user_id: int, target_date: date, db: Session) -> str:
     """
     Determine attendance status for a user on a given date.
