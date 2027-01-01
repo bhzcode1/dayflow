@@ -1,4 +1,4 @@
-# 🚀 DayFlow HRMS
+# 🚀 DayFlow
 
 An AI-Powered Human Resource Management System (HRMS) built for hackathons and modern workplaces.
 
